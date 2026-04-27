@@ -1,0 +1,518 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Бизнес-менеджер: Парикмахерская</title>
+    <style>
+        :root {
+            --bg: #f4f4f9;
+            --text: #333;
+            --primary: #2c3e50;
+            --accent: #3498db;
+            --success: #27ae60;
+            --danger: #e74c3c;
+            --card-bg: #fff;
+            --border: #ddd;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+        }
+
+        body {
+            background-color: var(--bg);
+            color: var(--text);
+            display: flex;
+            justify-content: center;
+        }
+
+        #app {
+            width: 100%;
+            max-width: 500px;
+            min-height: 100vh;
+            background: var(--card-bg);
+            box-shadow: 0 0 15px rgba(0,0,0,0.1);
+            position: relative;
+            overflow-x: hidden;
+        }
+
+        .screen {
+            display: none;
+            padding: 20px;
+            animation: fadeIn 0.3s;
+        }
+
+        .screen.active {
+            display: block;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+
+        h1, h2, h3 {
+            text-align: center;
+            color: var(--primary);
+            margin-bottom: 20px;
+        }
+
+        .btn {
+            display: block;
+            width: 100%;
+            padding: 15px;
+            margin-bottom: 15px;
+            background: var(--accent);
+            color: white;
+            border: none;
+            border-radius: 8px;
+            font-size: 16px;
+            font-weight: bold;
+            cursor: pointer;
+            text-align: center;
+            transition: opacity 0.2s;
+        }
+
+        .btn:active { opacity: 0.8; }
+        .btn-outline { background: transparent; border: 2px solid var(--accent); color: var(--accent); }
+        .btn-danger { background: var(--danger); }
+        .btn:disabled { background: #95a5a6; cursor: not-allowed; }
+
+        /* Report Table */
+        .report-card {
+            background: #f9fbfd;
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            padding: 15px;
+            margin-bottom: 25px;
+        }
+
+        .report-header {
+            text-align: center;
+            font-weight: bold;
+            margin-bottom: 15px;
+            padding-bottom: 10px;
+            border-bottom: 1px solid var(--border);
+        }
+
+        .report-row {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 8px;
+            font-size: 14px;
+        }
+
+        .report-row.total {
+            font-weight: bold;
+            margin-top: 10px;
+            padding-top: 10px;
+            border-top: 1px dashed var(--border);
+            font-size: 16px;
+        }
+
+        .text-success { color: var(--success); }
+        .text-danger { color: var(--danger); }
+
+        .market-info {
+            background: #eef2f5;
+            padding: 10px;
+            border-radius: 6px;
+            text-align: center;
+            margin-bottom: 20px;
+            font-weight: bold;
+        }
+
+        /* Decisions UI */
+        .decision-group {
+            margin-bottom: 20px;
+            border: 1px solid var(--border);
+            padding: 15px;
+            border-radius: 8px;
+        }
+
+        .decision-group h3 {
+            margin-bottom: 15px;
+            font-size: 16px;
+            text-align: left;
+        }
+
+        .control-row {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+
+        .control-btn {
+            background: var(--primary);
+            color: white;
+            border: none;
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            font-size: 20px;
+            cursor: pointer;
+        }
+
+        .control-btn:disabled { background: #bdc3c7; }
+        .control-value { font-size: 18px; font-weight: bold; }
+
+        .radio-group label {
+            display: flex;
+            align-items: center;
+            padding: 10px;
+            border: 1px solid var(--border);
+            border-radius: 6px;
+            margin-bottom: 8px;
+            cursor: pointer;
+        }
+
+        .radio-group input { margin-right: 10px; }
+        
+        .alert {
+            background: #fadbd8;
+            color: #c0392b;
+            padding: 15px;
+            border-radius: 8px;
+            margin-bottom: 20px;
+            text-align: center;
+            font-weight: bold;
+        }
+
+        /* Records Table */
+        .record-item {
+            display: flex;
+            justify-content: space-between;
+            padding: 10px;
+            border-bottom: 1px solid var(--border);
+        }
+    </style>
+</head>
+<body>
+
+<div id="app">
+    <div id="menu-screen" class="screen active">
+        <h1>Бизнес-менеджер<br><small>Парикмахерская</small></h1>
+        <p style="text-align: center; margin-bottom: 30px; color: #7f8c8d;">Управляй салоном, устанавливай цены и не стань банкротом.</p>
+        
+        <button class="btn" onclick="startGame(4)">Играть: 1 год (4 кв.)</button>
+        <button class="btn" onclick="startGame(8)">Играть: 2 года (8 кв.)</button>
+        <button class="btn" onclick="startGame(12)">Играть: 3 года (12 кв.)</button>
+        <button class="btn btn-outline" onclick="showRecords()">Таблица рекордов</button>
+    </div>
+
+    <div id="game-screen" class="screen">
+        <div id="warning-banner" class="alert" style="display: none;">
+            ВНИМАНИЕ! Баланс отрицательный. У вас есть 1 квартал, чтобы выйти в плюс, иначе — банкротство!
+        </div>
+
+        <div class="report-card" id="report-card">
+            </div>
+
+        <div class="market-info" id="market-info">
+            </div>
+
+        <div class="decisions">
+            <div class="decision-group">
+                <h3>Цена на услуги (руб.)</h3>
+                <div class="control-row">
+                    <button class="control-btn" onclick="changePrice(-100)">-</button>
+                    <div class="control-value" id="ui-price">1500</div>
+                    <button class="control-btn" onclick="changePrice(100)">+</button>
+                </div>
+            </div>
+
+            <div class="decision-group">
+                <h3>Штат парикмахеров (макс. 3)</h3>
+                <div class="control-row">
+                    <button class="control-btn" onclick="changeStaff(-1)">-</button>
+                    <div class="control-value" id="ui-staff">1</div>
+                    <button class="control-btn" onclick="changeStaff(1)">+</button>
+                </div>
+                <p style="font-size: 12px; color: #7f8c8d; margin-top: 10px;">
+                    Зарплата: 70к/чел. Аренда: +5к за место. Увольнение: 70к разово.
+                </p>
+            </div>
+
+            <div class="decision-group">
+                <h3>Маркетинг</h3>
+                <div class="radio-group">
+                    <label><input type="radio" name="marketing" value="0" checked> Без маркетинга (0 руб)</label>
+                    <label><input type="radio" name="marketing" value="1"> Листовки у метро (10к руб, +20 кл.)</label>
+                    <label><input type="radio" name="marketing" value="2"> Таргет. реклама (20к руб, +30 кл.)</label>
+                    <label><input type="radio" name="marketing" value="3"> Коллаб с блогером (50к руб, +60 кл.)</label>
+                </div>
+            </div>
+
+            <button class="btn" onclick="processQuarter()">Завершить квартал</button>
+        </div>
+    </div>
+
+    <div id="game-over-screen" class="screen">
+        <h1 id="end-title">Игра окончена</h1>
+        <p id="end-desc" style="text-align: center; margin-bottom: 30px; font-size: 18px;"></p>
+        <button class="btn" onclick="showMenu()">В главное меню</button>
+    </div>
+
+    <div id="records-screen" class="screen">
+        <h2>Рекорды</h2>
+        <div id="records-list" style="margin-bottom: 20px;"></div>
+        <button class="btn btn-outline" onclick="showMenu()">Назад</button>
+    </div>
+</div>
+
+<script>
+    // --- Состояние игры ---
+    let state = {
+        quarter: 1,
+        maxQuarters: 4,
+        balance: 200000,
+        staff: 1,
+        warningIssued: false,
+        nextMarketPrice: 1500,
+        report: null
+    };
+
+    let uiState = {
+        price: 1500,
+        plannedStaff: 1
+    };
+
+    const SEASONS = ['Зима (спад -10%)', 'Весна (норма)', 'Лето (рост +10%)', 'Осень (норма)'];
+    const SEASON_MULT = [0.9, 1.0, 1.1, 1.0];
+
+    // --- Утилиты ---
+    function formatMoney(num) {
+        return num.toLocaleString('ru-RU') + ' ₽';
+    }
+
+    function switchScreen(screenId) {
+        document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+        document.getElementById(screenId).classList.add('active');
+        window.scrollTo(0, 0);
+    }
+
+    // --- Игровая логика ---
+    function startGame(quarters) {
+        state = {
+            quarter: 1,
+            maxQuarters: quarters,
+            balance: 200000,
+            staff: 1,
+            warningIssued: false,
+            nextMarketPrice: generateMarketPrice(),
+            report: {
+                isInitial: true,
+                X: 50, Y: 100,
+                revenue: 60000,
+                salary: 70000,
+                rent: 35000,
+                marketing: 0,
+                profit: -45000,
+                balance: 200000
+            }
+        };
+
+        uiState.price = 1500;
+        uiState.plannedStaff = 1;
+        
+        updateUI();
+        switchScreen('game-screen');
+    }
+
+    function generateMarketPrice() {
+        // от 1200 до 1800 с шагом 100
+        return 1200 + Math.floor(Math.random() * 7) * 100;
+    }
+
+    function processQuarter() {
+        const marketingLvl = parseInt(document.querySelector('input[name="marketing"]:checked').value);
+        const price = uiState.price;
+        const newStaff = uiState.plannedStaff;
+
+        // Расчет увольнений
+        const firedCount = Math.max(0, state.staff - newStaff);
+        state.staff = newStaff;
+
+        // Рынок и Сезон
+        const marketPrice = state.nextMarketPrice;
+        const currentSeasonIdx = (state.quarter - 1) % 4;
+        const S = SEASON_MULT[currentSeasonIdx];
+
+        // Маркетинг
+        let mBonus = 0; let mCost = 0;
+        if (marketingLvl === 1) { mBonus = 20; mCost = 10000; }
+        if (marketingLvl === 2) { mBonus = 30; mCost = 20000; }
+        if (marketingLvl === 3) { mBonus = 60; mCost = 50000; }
+
+        // Спрос и Оказанные услуги
+        let demand = Math.floor((500 * S * 0.1) + (((marketPrice - price) / 100) * 10) + mBonus);
+        if (demand < 0) demand = 0;
+        
+        const capacity = state.staff * 100;
+        const X = Math.min(demand, capacity);
+
+        // Финансы
+        const revenue = X * price;
+        const salaryExpense = (state.staff * 70000) + (firedCount * 70000);
+        const rentExpense = 50000 + (state.staff * 5000);
+        const totalExpenses = salaryExpense + rentExpense + mCost;
+        const profit = revenue - totalExpenses;
+
+        state.balance += profit;
+
+        // Сохранение отчета
+        state.report = {
+            isInitial: false,
+            seasonStr: SEASONS[currentSeasonIdx],
+            qNum: state.quarter,
+            yearNum: Math.floor((state.quarter - 1) / 4) + 1,
+            X: X,
+            Y: capacity,
+            revenue: revenue,
+            salary: salaryExpense,
+            rent: rentExpense,
+            marketing: mCost,
+            profit: profit,
+            balance: state.balance
+        };
+
+        // Подготовка к следующему кварталу
+        state.quarter++;
+        state.nextMarketPrice = generateMarketPrice();
+        
+        checkWinLoss();
+    }
+
+    function checkWinLoss() {
+        if (state.balance < 0) {
+            if (state.warningIssued) {
+                endGame(false, "Банкротство! Вы не смогли выбраться из долгов.");
+                return;
+            } else {
+                state.warningIssued = true;
+            }
+        } else {
+            state.warningIssued = false;
+        }
+
+        if (state.quarter > state.maxQuarters) {
+            if (state.balance >= 0) {
+                endGame(true, `Цикл успешно завершен! Итоговый баланс: ${formatMoney(state.balance)}`);
+                saveRecord();
+            } else {
+                endGame(false, "Время вышло, и вы остались в долгах. Банкротство!");
+            }
+            return;
+        }
+
+        updateUI();
+        window.scrollTo(0, 0);
+    }
+
+    function endGame(isWin, message) {
+        document.getElementById('end-title').innerText = isWin ? "Победа!" : "Поражение";
+        document.getElementById('end-title').className = isWin ? "text-success" : "text-danger";
+        document.getElementById('end-desc').innerText = message;
+        switchScreen('game-over-screen');
+    }
+
+    // --- UI Взаимодействия ---
+    function changePrice(delta) {
+        let newPrice = uiState.price + delta;
+        if (newPrice >= 1000 && newPrice <= 2000) {
+            uiState.price = newPrice;
+            document.getElementById('ui-price').innerText = uiState.price;
+        }
+    }
+
+    function changeStaff(delta) {
+        let newStaff = uiState.plannedStaff + delta;
+        if (newStaff >= 0 && newStaff <= 3) {
+            uiState.plannedStaff = newStaff;
+            document.getElementById('ui-staff').innerText = uiState.plannedStaff;
+        }
+    }
+
+    function updateUI() {
+        // Отрисовка отчета
+        const r = state.report;
+        let reportHtml = '';
+        
+        if (r.isInitial) {
+            reportHtml = `<div class="report-header">Стартовый отчет (до вашего управления)</div>`;
+        } else {
+            reportHtml = `<div class="report-header">Отчет: Год ${r.yearNum}, Квартал ${r.qNum}<br><small>${r.seasonStr}</small></div>`;
+        }
+
+        const profitClass = r.profit >= 0 ? 'text-success' : 'text-danger';
+        const profitSign = r.profit > 0 ? '+' : '';
+
+        reportHtml += `
+            <div class="report-row"><span>Оказано услуг:</span> <b>${r.X} / ${r.Y}</b></div>
+            <div class="report-row"><span>Выручка:</span> <b>${formatMoney(r.revenue)}</b></div>
+            <div class="report-row"><span>Расходы (персонал):</span> <b>-${formatMoney(r.salary)}</b></div>
+            <div class="report-row"><span>Расходы (аренда):</span> <b>-${formatMoney(r.rent)}</b></div>
+            <div class="report-row"><span>Расходы (маркетинг):</span> <b>-${formatMoney(r.marketing)}</b></div>
+            <div class="report-row total">
+                <span>Чистая прибыль:</span> 
+                <span class="${profitClass}">${profitSign}${formatMoney(r.profit)}</span>
+            </div>
+            <div class="report-row total" style="border-top: none; padding-top: 5px;">
+                <span>БАЛАНС ПРЕДПРИЯТИЯ:</span> 
+                <span>${formatMoney(r.balance)}</span>
+            </div>
+        `;
+        document.getElementById('report-card').innerHTML = reportHtml;
+
+        // Баннер-предупреждение
+        document.getElementById('warning-banner').style.display = state.warningIssued ? 'block' : 'none';
+
+        // Инфо рынка
+        document.getElementById('market-info').innerHTML = `Текущая рыночная цена на следующий квартал: <span style="color:var(--accent);">${state.nextMarketPrice} ₽</span>`;
+
+        // Обновление контролов
+        document.getElementById('ui-price').innerText = uiState.price;
+        document.getElementById('ui-staff').innerText = uiState.plannedStaff;
+        document.querySelector('input[name="marketing"][value="0"]').checked = true;
+    }
+
+    // --- Система рекордов ---
+    function saveRecord() {
+        let records = JSON.parse(localStorage.getItem('bizManagerRecords') || '[]');
+        records.push({
+            date: new Date().toLocaleDateString(),
+            quarters: state.maxQuarters,
+            balance: state.balance
+        });
+        // Сортировка по балансу
+        records.sort((a, b) => b.balance - a.balance);
+        localStorage.setItem('bizManagerRecords', JSON.stringify(records.slice(0, 10))); // Храним топ-10
+    }
+
+    function showRecords() {
+        let records = JSON.parse(localStorage.getItem('bizManagerRecords') || '[]');
+        let html = '';
+        if (records.length === 0) {
+            html = '<p style="text-align:center; color:#7f8c8d;">Рекордов пока нет.</p>';
+        } else {
+            records.forEach((r, i) => {
+                html += `<div class="record-item">
+                    <span><b>#${i+1}</b> (${r.quarters/4} г.) - ${r.date}</span>
+                    <span class="text-success" style="font-weight:bold;">${formatMoney(r.balance)}</span>
+                </div>`;
+            });
+        }
+        document.getElementById('records-list').innerHTML = html;
+        switchScreen('records-screen');
+    }
+
+    function showMenu() {
+        switchScreen('menu-screen');
+    }
+</script>
+</body>
+</html>
